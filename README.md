@@ -1,11 +1,25 @@
-# pdf-parsing — PDF 解析 Skill
+# 玻尔科学空间 · 科研 PDF 文档解析 / v2.0
 
-面向「玻尔科学空间挑战赛 · Reading 01 PDF 解析」的参赛 Skill。
+## 好任务
 
-把科研论文 PDF 解析成可继续处理的结构化文本。核心能力：**提得全**（不漏行不丢段）、**排得对**（多栏不串栏不错行）、**拆得清**（章节/表格/公式结构还原）、**核得回**（每段指回页码区块）。
+排版软件按行交错写入双栏文字，直接拼接可能把不同方法的条件连在一起。保留每条物理行的位置，允许同一页重排后逐行对账。
 
-## 结构
-SKILL.md + references/（extraction/ordering/structure/anchors）+ SUBMISSION.md
+## 好作品
 
-## 使用
-放入 `~/.bohrium/skills/pdf-parsing/`，对 Agent 说「请用 pdf-parsing 解析这篇论文 PDF」，即可触发。
+将本目录放在 Agent 可读取处，加载 [SKILL.md](SKILL.md)。向 Agent 提供材料及目标，指定“使用 pdf-parsing 按原任务交付可复核结果”。先按任务定位原件，按技能正文处理，调用本目录的 [run.py](run.py) 辅助复核，再按任务格式提交。脚本与示例由本项目提供，Python 3.10+，无需联网。优先使用环境已有的 [pdfplumber](https://github.com/jsvine/pdfplumber)（Jeremy Singer-Vine，MIT，本地实测 0.11.10，可用 pip install pdfplumber==0.11.10），或 PATH 中的 Poppler pdftotext。渲染可用 pdftoppm 或 pypdfium2，扫描页按需用 Tesseract，先检查可用版本和语种。
+
+输入为 PDF 路径，第二参数可传布局 JSON。星号为默认页，页号键从 1 开始，示例 {"*":{"cuts":[0.5]},"1":{"cuts":[]},"3":{"cuts":[0.32,0.67],"gap":12}}。gap 是同行分块水平间隙阈值，默认 16 点。输出每页一行 JSON，左上原点，box 为左、上、右、下，col 为栏号或 span。表格与图像仅为候选，Poppler 路径只给文字。对照渲染图处理混排及无文字层页。
+
+### 最小调用示例（合成演示）
+
+输入见 [layout.json](layout.json)。从本目录运行 `python run.py paper.pdf '{"*":{"cuts":[0.5]}}' > pages.jsonl`。示例布局参数用 Bash 引号，按实际页面调整。
+
+## 好效果
+
+示例输入可用任意文字型双栏 PDF。自测在一页左列排 L1、L2，右列排 R1、R2，底部加空白页。未分栏按行读为 L1 R1 L2 R2，指定中线后为 L1 L2 R1 R2，空白页触发复查。该测试只覆盖规则双栏与空页。
+
+这里只记录微型功能测试。没有组织方固定案例或基础 Agent 的本地对照，不能据此推算正式分数。复核时固定输入版本、工具和时间预算，统计错误条目、可定位条目与应处理总数，记录重跑及人工处理成本。更换语料时保留原始 ID 和版本，更新示例副本并重跑，逐条记录误报与漏报。程序异常时检查输入键、路径和编码，按 SKILL.md 人工复核受影响的部分。
+
+## 仓库版本
+
+根目录为第二版作品。references/ 保留第一版历史材料，第二版运行无需加载。
